@@ -25,12 +25,35 @@ export default function AvatarBuilderClient({ elementsByCategory, gender }: Avat
     setElement(activeCategory, { id: el.id, svg_path: el.svg_path });
   }
 
-  function handleDownload() {
+  async function handleDownload() {
     const svg = svgRef.current;
     if (!svg) return;
 
+    // Clone the SVG so we can inline images as base64
+    const clone = svg.cloneNode(true) as SVGSVGElement;
+    const images = clone.querySelectorAll("image");
+
+    await Promise.all(
+      Array.from(images).map(async (img) => {
+        const href = img.getAttribute("href") || img.getAttribute("xlink:href");
+        if (!href) return;
+        try {
+          const res = await fetch(href);
+          const blob = await res.blob();
+          const base64 = await new Promise<string>((resolve) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result as string);
+            reader.readAsDataURL(blob);
+          });
+          img.setAttribute("href", base64);
+        } catch {
+          // keep original href if fetch fails
+        }
+      })
+    );
+
     const serializer = new XMLSerializer();
-    const svgString = serializer.serializeToString(svg);
+    const svgString = serializer.serializeToString(clone);
     const blob = new Blob([svgString], { type: "image/svg+xml" });
     const url = URL.createObjectURL(blob);
 
