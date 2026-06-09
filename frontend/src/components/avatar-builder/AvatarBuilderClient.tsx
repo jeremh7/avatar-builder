@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { useState, useRef } from "react";
 import { useAvatarStore } from "@/store/avatarStore";
 import type { AvatarElement } from "@/lib/directus";
 import AvatarPreview from "./AvatarPreview";
@@ -12,13 +13,10 @@ interface AvatarBuilderClientProps {
   gender: "boy" | "girl";
 }
 
-// CSS grid background matching the wireframe
-const GRID_BG = {
-  backgroundColor: "#ffffff",
-};
-
 export default function AvatarBuilderClient({ elementsByCategory, gender }: AvatarBuilderClientProps) {
   const { activeCategory, selection, setActiveCategory, setElement } = useAvatarStore();
+  const [name, setName] = useState("");
+  const svgRef = useRef<SVGSVGElement>(null);
 
   const visibleElements = elementsByCategory[activeCategory] ?? [];
   const selectedId = selection[activeCategory]?.id ?? null;
@@ -27,8 +25,25 @@ export default function AvatarBuilderClient({ elementsByCategory, gender }: Avat
     setElement(activeCategory, { id: el.id, svg_path: el.svg_path });
   }
 
+  function handleDownload() {
+    const svg = svgRef.current;
+    if (!svg) return;
+
+    const serializer = new XMLSerializer();
+    const svgString = serializer.serializeToString(svg);
+    const blob = new Blob([svgString], { type: "image/svg+xml" });
+    const url = URL.createObjectURL(blob);
+
+    const filename = name.trim() ? `${name.trim()}.svg` : "personnage.svg";
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   return (
-    <div className="flex h-screen w-full overflow-hidden" style={GRID_BG}>
+    <div className="flex h-screen w-full overflow-hidden" style={{ backgroundColor: "#ffffff" }}>
 
       {/* ── Left sidebar — category icons ── */}
       <motion.aside
@@ -45,9 +60,26 @@ export default function AvatarBuilderClient({ elementsByCategory, gender }: Avat
         <CategoryNav active={activeCategory} onChange={setActiveCategory} />
       </motion.aside>
 
-      {/* ── Center — avatar preview ── */}
-      <main className="flex flex-1 items-center justify-center">
-        <AvatarPreview gender={gender} selection={selection} />
+      {/* ── Center — avatar preview + name input ── */}
+      <main className="flex flex-1 flex-col items-center justify-center gap-5">
+        {/* Name input */}
+        <motion.input
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.2 }}
+          type="text"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="Nom du personnage"
+          maxLength={32}
+          className="text-center text-lg outline-none border-b-2 bg-transparent w-52"
+          style={{
+            borderColor: "#FFCF6F",
+            color: "#5C3D11",
+            fontFamily: "inherit",
+          }}
+        />
+        <AvatarPreview gender={gender} selection={selection} svgRef={svgRef} />
       </main>
 
       {/* ── Right panel — element selection ── */}
@@ -79,7 +111,7 @@ export default function AvatarBuilderClient({ elementsByCategory, gender }: Avat
               color: "#5C3D11",
               border: "1px solid rgba(228,168,74,0.4)",
             }}
-            onClick={() => {/* TODO: download logic */}}
+            onClick={handleDownload}
           >
             Télécharger le personnage
           </motion.button>

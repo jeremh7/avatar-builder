@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useAnimationControls } from "framer-motion";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import type { SelectedElement } from "@/store/avatarStore";
 import type { Category } from "./CategoryNav";
 
@@ -45,9 +45,10 @@ const LAYER_ORDER: Category[] = ["hair", "eyes", "nose", "mouth", "facial_hair"]
 interface AvatarPreviewProps {
   gender: "boy" | "girl";
   selection: Partial<Record<string, SelectedElement>>;
+  svgRef?: RefObject<SVGSVGElement | null>;
 }
 
-export default function AvatarPreview({ gender, selection }: AvatarPreviewProps) {
+export default function AvatarPreview({ gender, selection, svgRef }: AvatarPreviewProps) {
   const controls = useAnimationControls();
   const isFirst = useRef(true);
 
@@ -70,6 +71,7 @@ export default function AvatarPreview({ gender, selection }: AvatarPreviewProps)
       style={{ width: W, height: H, overflow: "visible" }}
     >
       <svg
+        ref={svgRef}
         viewBox="0 0 91.27 154.76"
         xmlns="http://www.w3.org/2000/svg"
         xmlnsXlink="http://www.w3.org/1999/xlink"
