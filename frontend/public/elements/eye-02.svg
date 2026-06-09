@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Calque_1" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 178.14 89.93">
+  <!-- Generator: Adobe Illustrator 30.5.1, SVG Export Plug-In . SVG Version: 2.1.4 Build 3)  -->
+  <defs>
+    <style>
+      .st0 {
+        fill: #fff;
+        stroke: #fff;
+      }
+
+      .st0, .st1 {
+        stroke-miterlimit: 10;
+        stroke-width: 2px;
+      }
+
+      .st1 {
+        fill: #1d1d1b;
+        stroke: #000;
+      }
+    </style>
+  </defs>
+  <ellipse class="st1" cx="30.98" cy="44.96" rx="29.98" ry="43.96"/>
+  <ellipse class="st0" cx="43.41" cy="44.96" rx="9.55" ry="17.1"/>
+  <ellipse class="st1" cx="147.11" cy="44.96" rx="43.96" ry="29.98" transform="translate(94.02 189.34) rotate(-86.81)"/>
+  <ellipse class="st0" cx="134.48" cy="44.96" rx="17.1" ry="9.55" transform="translate(82.1 176.73) rotate(-86.81)"/>
+</svg>
